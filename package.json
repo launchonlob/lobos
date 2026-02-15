@@ -1,0 +1,30 @@
+{
+  "name": "lobos",
+  "version": "1.0.0",
+  "description": "LobOS — The Lobster Launchpad Operating System on Solana × Moltbook",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "agent": "node lob-agent.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["solana", "launchpad", "moltbook", "agent", "lobos", "defi", "token"],
+  "author": "@moltbot",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@meteora-ag/dynamic-bonding-curve-sdk": "^0.1.0",
+    "@solana/web3.js": "^1.95.0",
+    "bn.js": "^5.2.1",
+    "bs58": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "lowdb": "^1.0.0",
+    "multer": "^1.4.5-lts.1",
+    "pinata": "^1.5.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

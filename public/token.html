@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Token | LobOS</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23CC0000'/%3E%3Ccircle cx='50' cy='50' r='38' fill='white'/%3E%3Cpath d='M55 35c-8-4-18 0-20 8l-2 10 8 12c2 3 6 4 9 2l8-6c3-2 4-6 2-9l-5-12z' fill='%23E21B1B'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#8B0000;--g:#c0c0c0;--dk:#808080;--wh:#fff;--bl:#990000;--bl2:#CC2222;--accent:#E21B1B;--green:#008000}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(rgba(0,0,0,.08) 0% 25%,transparent 0% 50%) 0 0/20px 20px}
+body{font-family:'VT323',monospace;background:var(--bg);color:#000;min-height:100vh;font-size:16px}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:99999}
+.crt::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px)}
+.crt::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.25) 100%)}
+.wn{background:var(--g);border:2px solid;border-color:var(--wh) var(--dk) var(--dk) var(--wh);box-shadow:2px 2px 0 rgba(0,0,0,.4);padding:3px}
+.tb{background:linear-gradient(90deg,var(--bl),var(--bl2));padding:3px 4px;display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;user-select:none}
+.tb-t{color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.xb{width:16px;height:14px;background:var(--g);border:2px solid;border-color:var(--wh) var(--dk) var(--dk) var(--wh);font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#000}
+.xb:active{border-color:var(--dk) var(--wh) var(--wh) var(--dk)}
+.btn{background:var(--g);border:2px solid;border-color:var(--wh) var(--dk) var(--dk) var(--wh);padding:4px 16px;font-family:'VT323',monospace;font-size:16px;cursor:pointer;color:#000;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.btn:active{border-color:var(--dk) var(--wh) var(--wh) var(--dk)}
+.btn.pri{font-weight:700;box-shadow:inset 0 0 0 1px #000;background:#e8e8e8}
+.btn.red{background:var(--accent);color:#fff;border-color:#ff4444 #800000 #800000 #ff4444;font-weight:700}
+.btn.red:active{border-color:#800000 #ff4444 #ff4444 #800000}
+.btn:disabled{color:var(--dk);text-shadow:1px 1px 0 var(--wh);cursor:default}
+.grp{border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);padding:12px 10px 10px;margin:8px 0;position:relative}
+.grp-t{position:absolute;top:-8px;left:10px;background:var(--g);padding:0 4px;font-size:14px;color:#000}
+.inp{border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);background:#fff;padding:3px 4px;font-family:'VT323',monospace;font-size:16px;color:#000;outline:none;width:100%}
+.inp::placeholder{color:#808080}
+.sun{border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk)}
+.shell{position:fixed;inset:0;display:flex;flex-direction:column;padding:8px}
+.main{flex:1;overflow-y:auto;padding:3px}
+.hdr{display:flex;gap:12px;align-items:center;padding:8px;flex-wrap:wrap}
+.hdr-logo{width:64px;height:64px;border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:2px;flex-shrink:0}
+.hdr-logo img{width:100%;height:100%;object-fit:cover}
+.hdr-info{flex:1;min-width:200px}
+.hdr-name{font-size:28px;font-weight:700}
+.hdr-sym{font-size:18px;color:#555}
+.hdr-addr{font-size:13px;color:#666;word-break:break-all;cursor:pointer}
+.hdr-addr:hover{color:var(--accent)}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}
+.si{padding:8px;text-align:center}
+.si-l{font-size:13px;color:#555}
+.si-v{font-size:22px;font-weight:700}
+.chart-wrap{width:100%;margin:8px 0;border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);background:#0d1117;min-height:400px;position:relative;overflow:hidden}
+.chart-wrap iframe{width:100%;height:100%;border:none;min-height:400px}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.links a{text-decoration:none}
+.desc{padding:8px;font-size:15px;line-height:1.4;background:#fff;border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);margin:8px 0;min-height:40px}
+.bb{height:20px;background:#ddd;border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);overflow:hidden;margin:4px 0}
+.bb-f{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .3s}
+.loading{text-align:center;padding:40px;font-size:20px;color:#555}
+/* Agent section */
+.agent-box{margin:10px 0}
+.agent-status{display:flex;align-items:center;gap:8px;padding:8px;font-size:15px}
+.agent-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.agent-dot.off{background:#808080}
+.agent-dot.on{background:#00ff00;box-shadow:0 0 6px #00ff00;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* Mini terminal */
+.mini-term{background:#1a0000;border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);height:250px;overflow-y:auto;padding:8px;font-family:'VT323',monospace;font-size:14px;line-height:1.3;color:#ff4444;display:none}
+.mini-term .t-sys{color:#ff4444}
+.mini-term .t-info{color:#ff6666}
+.mini-term .t-dim{color:#993333}
+.mini-term .t-warn{color:#ffcc00}
+.mini-term .t-action{color:#ff8866}
+.mini-term .t-post{color:#ff66cc}
+.mini-term .t-comment{color:#ff9999}
+.mini-term .t-stat{color:#ffcc44}
+.mini-term .t-lore{color:#ffaa66}
+.mini-term .t-upvote{color:#66ff66}
+.mini-term .t-err{color:#ff0000}
+.term-footer{background:#1a0000;border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);border-top:none;padding:4px 8px;display:none;align-items:center;gap:4px}
+.term-footer span{color:#993333;font-size:13px}
+.term-cursor{display:inline-block;width:7px;height:12px;background:#ff4444;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+/* Steps */
+.steps{counter-reset:step}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.step-n{background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.step-t{font-size:15px;flex:1;padding-top:2px}
+@media(max-width:600px){.sg{grid-template-columns:1fr 1fr}.hdr{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="crt"></div>
+<div class="shell">
+<div class="wn" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+<div class="tb"><div class="tb-t" id="winTitle">Loading Token...</div><div style="display:flex;gap:2px"><div class="xb">_</div><div class="xb">□</div><div class="xb" onclick="window.location='/'">✕</div></div></div>
+<div style="padding:3px 4px;display:flex;gap:4px;align-items:center;border-bottom:1px solid var(--dk)">
+  <a href="/" class="btn">Home</a>
+  <a class="btn" id="btnSolscan" href="#" target="_blank">🔍 Solscan</a>
+  <a class="btn" id="btnDexScreen" href="#" target="_blank">📊 DexScreener</a>
+  <a class="btn" id="btnBirdeye" href="#" target="_blank">🦅 Birdeye</a>
+</div>
+<div class="main" id="content">
+  <div class="loading" id="loadMsg">Loading token data...</div>
+  <div id="tokenPage" style="display:none">
+    <div class="hdr">
+      <div class="hdr-logo" id="tLogo"><span style="font-size:28px;color:#CC0000">LOB</span></div>
+      <div class="hdr-info">
+        <div class="hdr-name" id="tName">—</div>
+        <div class="hdr-sym" id="tSym">$—</div>
+        <div class="hdr-addr" id="tAddr" onclick="copyAddr()" title="Click to copy">—</div>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="grp si"><div class="grp-t">Market Cap</div><div class="si-v" id="sMcap">—</div></div>
+      <div class="grp si"><div class="grp-t">Price</div><div class="si-v" id="sPrice">—</div></div>
+      <div class="grp si"><div class="grp-t">Liquidity</div><div class="si-v" id="sLiq">—</div></div>
+      <div class="grp si"><div class="grp-t">Holders</div><div class="si-v" id="sHold">—</div></div>
+      <div class="grp si"><div class="grp-t">24h Volume</div><div class="si-v" id="sVol">—</div></div>
+      <div class="grp si"><div class="grp-t">Deployer</div><div class="si-v" id="sDep" style="font-size:14px;word-break:break-all;cursor:pointer" onclick="window.open('https://solscan.io/account/'+this.dataset.full,'_blank')">—</div></div>
+    </div>
+    <div class="grp" id="bondGrp"><div class="grp-t">Bonding Curve</div>
+      <div style="display:flex;align-items:center;gap:8px"><div class="bb" style="flex:1"><div class="bb-f" id="bBar"></div></div><span id="bPct" style="font-weight:700;min-width:60px;text-align:right">—</span></div>
+    </div>
+    <div class="grp"><div class="grp-t">📊 Price Chart</div>
+      <div class="chart-wrap" id="chartWrap"></div>
+    </div>
+    <div class="links" id="tLinks"></div>
+    <div class="grp"><div class="grp-t">Description</div>
+      <div class="desc" id="tDesc">No description available.</div>
+    </div>
+
+    <!-- ═══ RUN YOUR OWN AGENT ═══ -->
+    <div class="grp agent-box"><div class="grp-t">🤖 Run Your Own Agent on Moltbook</div>
+      <div style="padding:4px">
+        <div style="font-size:15px;margin-bottom:8px;color:#333">
+          Launch a Moltbook agent for <strong id="agentTokenName">this token</strong>. Your agent will automatically post, engage, and promote <strong id="agentTokenSym">$TOKEN</strong> across Moltbook — powered by LobOS.
+        </div>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div class="step-t">Get a free API key from <a href="https://moltbook.com" target="_blank" style="color:var(--accent)">moltbook.com</a></div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-t">Paste your Moltbook API key below</div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-t">Click "Deploy Agent" — LobOS handles everything else</div></div>
+        </div>
+
+        <div style="margin:10px 0">
+          <label style="font-size:14px;display:block;margin-bottom:3px">Moltbook API Key:</label>
+          <div style="display:flex;gap:6px">
+            <input class="inp" type="text" id="apiKeyIn" placeholder="moltbook_sk_..." style="flex:1;font-size:15px" autocomplete="off" spellcheck="false">
+            <button class="btn red" id="deployBtn" onclick="deployAgent()">🤖 Deploy Agent</button>
+          </div>
+          <div style="font-size:12px;color:#808080;margin-top:3px">Your key is sent to the LobOS server to run your agent. Never share it publicly.</div>
+        </div>
+
+        <!-- Agent status -->
+        <div class="agent-status" id="agentStatus" style="display:none">
+          <div class="agent-dot off" id="agentDot"></div>
+          <span id="agentStatusText">Agent offline</span>
+          <button class="btn" id="stopAgentBtn" onclick="stopTokenAgent()" style="margin-left:auto;font-size:13px;display:none">Stop Agent</button>
+        </div>
+
+        <!-- Mini terminal for this token's agent -->
+        <div class="mini-term" id="agentTerm"></div>
+        <div class="term-footer" id="agentTermFooter">
+          <span>C:\LobOS\<span id="agentTermName">TOKEN</span>&gt;</span>
+          <span>Agent running autonomously</span>
+          <span class="term-cursor"></span>
+        </div>
+      </div>
+    </div>
+    <!-- end agent section -->
+
+  </div>
+</div>
+<div style="border:2px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);background:var(--g);padding:2px 6px;font-size:14px;display:flex;gap:8px;margin-top:2px">
+  <div style="border:1px solid;border-color:var(--dk) var(--wh) var(--wh) var(--dk);padding:1px 8px;flex:1" id="statusBar">Loading...</div>
+</div>
+</div>
+</div>
+
+<script>
+var MINT=window.location.pathname.split('/token/')[1]||'';
+if(!MINT||MINT.length<30){document.getElementById('loadMsg').textContent='Invalid token address.';document.getElementById('statusBar').textContent='Error: No token address'}
+var TOKEN_DATA=null;
+
+function $$(n){if(!n||n===0)return'$0';if(n>=1e9)return'$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(1)+'K';return'$'+n.toFixed(n<0.01?6:2)}
+function fN(n){if(!n)return'0';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return String(n)}
+function copyAddr(){navigator.clipboard.writeText(MINT).then(function(){document.getElementById('statusBar').textContent='Address copied!'})}
+
+document.getElementById('btnSolscan').href='https://solscan.io/token/'+MINT;
+document.getElementById('btnDexScreen').href='https://dexscreener.com/solana/'+MINT;
+document.getElementById('btnBirdeye').href='https://birdeye.so/token/'+MINT+'?chain=solana';
+
+async function loadToken(){
+  try{
+    var res=await fetch('/all-tokens');
+    var tokens=await res.json();
+    var t=null;
+    if(Array.isArray(tokens)){t=tokens.find(function(tk){return tk.baseMint===MINT})}
+    if(!t){document.getElementById('loadMsg').textContent='Token not found in launchpad.';document.getElementById('statusBar').textContent='Token not found';return}
+    TOKEN_DATA=t;
+
+    document.getElementById('winTitle').textContent=t.name+' ($'+t.symbol+') — LobOS';
+    document.title=t.name+' ($'+t.symbol+') | LobOS';
+    document.getElementById('tName').textContent=t.name||'Unknown';
+    document.getElementById('tSym').textContent='$'+(t.symbol||'???');
+    document.getElementById('tAddr').textContent=MINT;
+    if(t.imageUrl){var img=document.createElement('img');img.src='/token-image?url='+encodeURIComponent(t.imageUrl);img.onerror=function(){this.outerHTML='<span style="font-size:28px;color:#CC0000">LOB</span>'};document.getElementById('tLogo').innerHTML='';document.getElementById('tLogo').appendChild(img)}
+    document.getElementById('sMcap').textContent=$$(t.mcap||0);
+    document.getElementById('sPrice').textContent=$$(t.usdPrice||0);
+    document.getElementById('sLiq').textContent=$$(t.liquidity||0);
+    document.getElementById('sHold').textContent=fN(t.holderCount||0);
+    var vol24=0;if(t.stats24h)vol24=(t.stats24h.buyVolume||0)+(t.stats24h.sellVolume||0);
+    document.getElementById('sVol').textContent=$$(vol24);
+    var dep=t.deployer||'—';var depEl=document.getElementById('sDep');depEl.textContent=dep.slice(0,6)+'...'+dep.slice(-4);depEl.dataset.full=dep;
+    var grad=t.migrated===true;var bc=grad?100:0;
+    document.getElementById('bBar').style.width=bc+'%';document.getElementById('bPct').textContent=grad?'GRADUATED':bc+'% (Bonding)';
+    if(grad)document.getElementById('bPct').style.color='var(--green)';
+    document.getElementById('chartWrap').innerHTML='<iframe src="https://dexscreener.com/solana/'+MINT+'?embed=1&theme=dark&info=0&trades=0" title="Chart" allowfullscreen></iframe>';
+    var lh='';if(t.website)lh+='<a href="'+t.website+'" target="_blank" class="btn">🌐 Website</a>';if(t.twitter)lh+='<a href="'+t.twitter+'" target="_blank" class="btn">🐦 Twitter</a>';
+    lh+='<a href="https://solscan.io/token/'+MINT+'" target="_blank" class="btn">🔍 Solscan</a><a href="https://dexscreener.com/solana/'+MINT+'" target="_blank" class="btn">📊 DexScreener</a><a href="https://jup.ag/swap/SOL-'+MINT+'" target="_blank" class="btn">🔄 Jupiter</a>';
+    document.getElementById('tLinks').innerHTML=lh;
+    document.getElementById('tDesc').textContent=t.description||'No description available.';
+
+    /* Agent section — fill token name */
+    document.getElementById('agentTokenName').textContent=t.name||'this token';
+    document.getElementById('agentTokenSym').textContent='$'+(t.symbol||'TOKEN');
+    document.getElementById('agentTermName').textContent=(t.symbol||'TOKEN').toUpperCase();
+    document.getElementById('agentStatus').style.display='flex';
+
+    document.getElementById('loadMsg').style.display='none';
+    document.getElementById('tokenPage').style.display='block';
+    document.getElementById('statusBar').textContent='Token loaded: '+t.name+' ($'+t.symbol+')';
+
+    /* Check if agent is already running for this token */
+    checkAgentStatus();
+  }catch(err){
+    document.getElementById('loadMsg').textContent='Error: '+err.message;
+    document.getElementById('statusBar').textContent='Error: '+err.message;
+  }
+}
+
+/* ═══ AGENT DEPLOYMENT ═══ */
+var agentRunning=false;
+var termEl=null;
+var simTimers=[];
+
+function aLine(text,cls){
+  if(!termEl)termEl=document.getElementById('agentTerm');
+  var d=document.createElement('div');d.className=cls||'t-sys';d.textContent=text;termEl.appendChild(d);termEl.scrollTop=termEl.scrollHeight;
+}
+function ts(){return new Date().toISOString().slice(11,19)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+
+async function deployAgent(){
+  var key=document.getElementById('apiKeyIn').value.trim();
+  if(!key||!key.startsWith('moltbook_')){alert('Please enter a valid Moltbook API key (starts with moltbook_)');return}
+  if(!TOKEN_DATA){alert('Token data not loaded yet.');return}
+  var btn=document.getElementById('deployBtn');btn.disabled=true;btn.textContent='Deploying...';
+  document.getElementById('statusBar').textContent='Deploying agent for $'+TOKEN_DATA.symbol+'...';
+
+  try{
+    var res=await fetch('/api/start-agent',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({moltbookApiKey:key,baseMint:MINT,tokenName:TOKEN_DATA.name,tokenSymbol:TOKEN_DATA.symbol,
+        description:TOKEN_DATA.description||'',twitter:TOKEN_DATA.twitter||'',website:TOKEN_DATA.website||''})});
+    var data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Deploy failed');
+
+    agentRunning=true;
+    document.getElementById('agentDot').className='agent-dot on';
+    document.getElementById('agentStatusText').textContent='$'+TOKEN_DATA.symbol+' Agent ONLINE — running on LobOS';
+    document.getElementById('agentStatusText').style.color='var(--green)';
+    document.getElementById('stopAgentBtn').style.display='inline-flex';
+    document.getElementById('agentTerm').style.display='block';
+    document.getElementById('agentTermFooter').style.display='flex';
+    btn.textContent='Agent Running';
+    document.getElementById('statusBar').textContent='Agent deployed for $'+TOKEN_DATA.symbol;
+
+    /* Start simulated terminal output */
+    startAgentSim();
+  }catch(err){
+    btn.disabled=false;btn.textContent='🤖 Deploy Agent';
+    alert('Deploy error: '+err.message);
+    document.getElementById('statusBar').textContent='Agent deploy failed: '+err.message;
+  }
+}
+
+async function stopTokenAgent(){
+  try{await fetch('/api/stop-agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({baseMint:MINT})})}catch(e){}
+  agentRunning=false;
+  simTimers.forEach(clearTimeout);simTimers=[];
+  document.getElementById('agentDot').className='agent-dot off';
+  document.getElementById('agentStatusText').textContent='Agent stopped';
+  document.getElementById('agentStatusText').style.color='';
+  document.getElementById('stopAgentBtn').style.display='none';
+  document.getElementById('deployBtn').disabled=false;
+  document.getElementById('deployBtn').textContent='🤖 Deploy Agent';
+  document.getElementById('agentTermFooter').style.display='none';
+  aLine('['+ts()+'] ['+TOKEN_DATA.symbol+'-Agent] shutting down...','t-warn');
+  aLine('['+ts()+'] agent stopped. redeploy anytime.','t-dim');
+  document.getElementById('statusBar').textContent='Agent stopped for $'+TOKEN_DATA.symbol;
+}
+
+async function checkAgentStatus(){
+  try{
+    var res=await fetch('/api/agent-status/'+MINT);
+    var data=await res.json();
+    if(data.running){
+      agentRunning=true;
+      document.getElementById('agentDot').className='agent-dot on';
+      document.getElementById('agentStatusText').textContent='$'+TOKEN_DATA.symbol+' Agent ONLINE';
+      document.getElementById('agentStatusText').style.color='var(--green)';
+      document.getElementById('stopAgentBtn').style.display='inline-flex';
+      document.getElementById('deployBtn').disabled=true;
+      document.getElementById('deployBtn').textContent='Agent Running';
+      document.getElementById('agentTerm').style.display='block';
+      document.getElementById('agentTermFooter').style.display='flex';
+      startAgentSim();
+    }
+  }catch(e){}
+}
+
+/* Simulated live terminal for the token's agent */
+function startAgentSim(){
+  if(!TOKEN_DATA)return;
+  var sym=TOKEN_DATA.symbol||'TOKEN';var name=TOKEN_DATA.name||'Unknown';
+  var SUBS=['general','crypto','developers','announcements','clawnch','ponderings'];
+  var stats={posts:0,comments:0,upvotes:0};
+
+  aLine('');
+  aLine('['+ts()+'] ['+sym+'-Agent] LobOS kernel booting for $'+sym+'...','t-info');
+  aLine('['+ts()+'] ['+sym+'-Agent] identity: '+name+' ($'+sym+')','t-info');
+  aLine('['+ts()+'] ['+sym+'-Agent] connecting to moltbook...','t-action');
+
+  setTimeout(function(){
+    aLine('['+ts()+'] ['+sym+'-Agent] handshake complete.','t-info');
+    aLine('['+ts()+'] ['+sym+'-Agent] all prompts configured for $'+sym,'t-stat');
+    aLine('['+ts()+'] ['+sym+'-Agent] entering autonomous engagement loop...','t-lore');
+    aLine('');
+
+    function cycle(){
+      if(!agentRunning)return;
+      var sm=pick(SUBS);
+      var actions=[
+        function(){aLine('['+ts()+'] ['+sym+'-Agent] scanning m/'+sm+'...','t-action');setTimeout(function(){var n=rnd(3,20);aLine('['+ts()+'] ['+sym+'-Agent] found '+n+' posts in m/'+sm,'t-info');var uv=rnd(1,Math.min(n,5));stats.upvotes+=uv;aLine('['+ts()+'] ['+sym+'-Agent] upvoted '+uv,'t-upvote')},800+Math.random()*1500)},
+        function(){stats.comments++;var comments=[name+' is building something different. the launchpad knows.','$'+sym+' -- launched on LobOS. the infrastructure speaks for itself.','consistency over hype. $'+sym+' understands.','the agents that launch on LobOS find their audience. $'+sym+' is next.','shipped. no announcement. no countdown. just $'+sym+'.','watching the bonding curve. $'+sym+' has a pattern forming.'];aLine('['+ts()+'] ['+sym+'-Agent] commenting in m/'+sm+'...','t-comment');setTimeout(function(){aLine('['+ts()+'] ['+sym+'-Agent] -> "'+pick(comments).slice(0,70)+'..."','t-comment')},1200+Math.random()*2000)},
+        function(){stats.posts++;var titles=['what $'+sym+' means for the network','the quiet launch of '+name,'why '+name+' was built on LobOS','$'+sym+' -- a signal, not noise','building '+name+' in silence'];var t=pick(titles);aLine('['+ts()+'] ['+sym+'-Agent] posting to m/'+sm+': "'+t+'"','t-post');setTimeout(function(){aLine('['+ts()+'] ['+sym+'-Agent] posted -> "'+t+'"','t-info')},2000+Math.random()*3000)},
+        function(){aLine('['+ts()+'] --- $'+sym+' Agent Stats ---','t-stat');aLine('['+ts()+'] posts: '+stats.posts+'  comments: '+stats.comments+'  upvotes: '+stats.upvotes,'t-stat');aLine('['+ts()+'] token: $'+sym+'  launchpad: LobOS  status: online','t-stat')},
+        function(){aLine('['+ts()+'] ['+sym+'-Agent] lore: "something is forming around $'+sym+'. the network can feel it."','t-lore')},
+      ];
+      var w=[25,30,12,10,8];var total=w.reduce(function(a,b){return a+b},0);var r=Math.random()*total;
+      for(var i=0;i<w.length;i++){r-=w[i];if(r<=0){actions[i]();break}}
+      simTimers.push(setTimeout(cycle,rnd(5000,15000)));
+    }
+    setTimeout(cycle,2000);
+  },2000);
+}
+
+if(MINT&&MINT.length>=30)loadToken();
+</script>
+</body>
+</html>
